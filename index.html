@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>VoltSlot | Smart EV Charging</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: radial-gradient(circle at top right, #1e1b4b, #090d16 65%); color: #f8fafc; margin: 0; min-height: 100vh; }
+        .hidden { display: none !important; }
+        .center-screen { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; text-align: center; }
+        .hero-box { max-width: 460px; width: 100%; background: rgba(30, 41, 59, 0.8); padding: 40px 30px; border-radius: 24px; border: 1px solid rgba(6, 182, 212, 0.4); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); }
+        .hero-box h1 { font-size: 32px; margin: 10px 0; color: #22d3ee; }
+        .hero-box p { color: #cbd5e1; font-size: 15px; line-height: 1.5; margin-bottom: 26px; }
+        button { padding: 11px 18px; background: linear-gradient(135deg, #06b6d4, #6366f1); color: white; border: none; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; }
+        button:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+        .btn-lg { width: 100%; padding: 14px; font-size: 16px; border-radius: 12px; }
+        .btn-outline { background: transparent; border: 1px solid #06b6d4; color: #22d3ee; }
+        .btn-vehicle { padding: 14px 24px; font-size: 16px; background: #1e293b; border: 2px solid #334155; color: #94a3b8; border-radius: 14px; }
+        .btn-vehicle.selected { background: linear-gradient(135deg, #06b6d4, #6366f1); border-color: #22d3ee; color: white; box-shadow: 0 0 18px rgba(6, 182, 212, 0.4); }
+        .btn-blue { background: #3b82f6; } .btn-amber { background: #f59e0b; color: #090d16; } .btn-red { background: #ef4444; }
+        input, select { width: 100%; padding: 12px; margin: 6px 0 14px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 14px; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+        .tab-btn { flex: 1; padding: 10px; background: #0f172a; border: 1px solid #334155; color: #94a3b8; }
+        .tab-btn.active { background: linear-gradient(135deg, #06b6d4, #6366f1); color: white; border: none; }
+        .container { max-width: 1120px; margin: auto; padding: 20px; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 18px 24px; background: rgba(30, 41, 59, 0.85); border-radius: 16px; border: 1px solid rgba(139, 92, 246, 0.35); margin-bottom: 20px; }
+        .wallet-pill { background: rgba(6, 182, 212, 0.15); border: 1px solid #06b6d4; color: #22d3ee; padding: 8px 16px; border-radius: 20px; font-weight: bold; }
+        .panel { background: rgba(30, 41, 59, 0.8); border-radius: 16px; padding: 20px; border: 1px solid #334155; margin-bottom: 20px; }
+        .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .row input, .row select { flex: 1; min-width: 140px; margin: 0; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+        .card { background: rgba(30, 41, 59, 0.85); border-radius: 16px; padding: 20px; border: 1px solid #334155; }
+        .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .AVAILABLE, .COMPLETED { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+        .BUSY, .CANCELLED { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+        .RESERVED { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+        .CHECKED_IN { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
+        .price-box { background: #090d16; padding: 12px; border-radius: 10px; margin: 12px 0; display: flex; justify-content: space-between; align-items: center; }
+        .est-box { background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.4); color: #e9d5ff; padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+        .live-price { font-size: 18px; font-weight: bold; color: #22d3ee; }
+        .pin-tag { background: #090d16; border: 1px solid #22d3ee; color: #22d3ee; padding: 4px 10px; border-radius: 6px; font-weight: bold; margin-right: 6px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; }
+    </style>
+</head>
+<body>
+
+<div id="welcomeScreen" class="center-screen">
+    <div class="hero-box">
+        <div style="font-size:50px;">⚡</div>
+        <h1>Welcome to VoltSlot</h1>
+        <p>Smart EV Charging Slot Reservation, PIN Gun Unlock &amp; Real-Time Battery Telemetry Platform.</p>
+        <button class="btn-lg" onclick="showScreen('authScreen')">Get Started ➔</button>
+    </div>
+</div>
+
+<div id="authScreen" class="center-screen hidden">
+    <div class="hero-box" style="text-align:left; max-width:420px;">
+        <h2 style="margin-top:0; text-align:center; color:#22d3ee;">⚡ VoltSlot Account</h2>
+        <div class="tabs">
+            <button id="tabLogin" class="tab-btn active" onclick="switchAuthMode('login')">Login</button>
+            <button id="tabReg" class="tab-btn" onclick="switchAuthMode('register')">Register</button>
+        </div>
+        <div id="regFields" class="hidden">
+            <label>Full Name</label>
+            <input type="text" id="authName" placeholder="Enter your name">
+            <label>Account Role</label>
+            <select id="authRole">
+                <option value="USER">EV Driver (USER)</option>
+                <option value="OWNER">Station Owner (OWNER)</option>
+            </select>
+        </div>
+        <label>Email Address</label>
+        <input type="email" id="authEmail" placeholder="Enter your email">
+        <label>Password</label>
+        <input type="password" id="authPass" placeholder="Enter password">
+        <button id="authSubmitBtn" class="btn-lg" onclick="submitAuth()">Login to VoltSlot</button>
+        <p style="text-align:center; margin-top:15px;">
+            <a href="#" onclick="showScreen('welcomeScreen')" style="color:#94a3b8; text-decoration:none; font-size:14px;">← Back to Welcome</a>
+        </p>
+    </div>
+</div>
+
+<div id="dashboardScreen" class="container hidden">
+    <div class="topbar">
+        <div>
+            <h2 style="margin:0; color:#22d3ee;">⚡ VoltSlot Dashboard</h2>
+            <small style="color:#94a3b8;">Select Your EV Vehicle to View Matching Chargers &amp; Tariffs</small>
+        </div>
+        <div class="row">
+            <div class="wallet-pill" id="userBadge">Wallet: Rs.500.00</div>
+            <button class="btn-outline" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="panel hidden" id="ownerPanel">
+        <h3 style="margin-top:0; color:#a855f7;">📊 Station Owner Analytics &amp; Management</h3>
+        <p id="ownerStats" style="color:#34d399; font-weight:bold;">Loading stats...</p>
+        <div class="row" style="margin-bottom:10px;">
+            <input type="text" id="stName" placeholder="Station Name">
+            <input type="text" id="stLoc" placeholder="Location">
+            <input type="number" id="stPrice" placeholder="Base Price (15)">
+            <button onclick="addStation()">+ Add Station</button>
+        </div>
+        <div class="row">
+            <input type="number" id="chStId" placeholder="Station ID">
+            <select id="chType">
+                <option value="CCS2">CCS2 (Car)</option>
+                <option value="TYPE_2">TYPE_2 (Bike)</option>
+            </select>
+            <input type="number" id="chKw" placeholder="Power kW (50 or 6)">
+            <button class="btn-blue" onclick="addCharger()">+ Add Charger</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3 style="margin:0 0 12px; color:#22d3ee;">1️⃣ Select Your Vehicle Type:</h3>
+        <div class="row">
+            <button id="btnCar" class="btn-vehicle selected" onclick="selectVehicle('CCS2')">🚗 EV Car (CCS2 Fast Charge • ~20 kWh)</button>
+            <button id="btnBike" class="btn-vehicle" onclick="selectVehicle('TYPE_2')">🛵 EV Bike / Scooter (TYPE_2 • ~4 kWh)</button>
+            <button class="btn-blue" onclick="refreshAll()" style="margin-left:auto;">🔄 Refresh Live Rates</button>
+        </div>
+    </div>
+
+    <div class="grid" id="stationGrid">Loading stations...</div>
+
+    <div class="panel" style="margin-top:24px;">
+        <h3 style="margin-top:0; color:#22d3ee;">📋 My Charging Sessions &amp; Live Telemetry</h3>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Station</th><th>Vehicle</th><th>Rate</th><th>Amount</th><th>Status</th><th>Live Action</th></tr>
+            </thead>
+            <tbody id="bookingTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let currentUser = null;
+    let authMode = 'login';
+    let selectedConnector = 'CCS2';
+    let activeTimers = [];
+    let batterySimulators = {};
+
+    function showScreen(id) {
+        document.getElementById('welcomeScreen').classList.add('hidden');
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('dashboardScreen').classList.add('hidden');
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    function switchAuthMode(mode) {
+        authMode = mode;
+        document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+        document.getElementById('tabReg').classList.toggle('active', mode === 'register');
+        document.getElementById('regFields').classList.toggle('hidden', mode === 'login');
+        document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'Login to VoltSlot' : 'Create Account';
+    }
+
+    function logout() {
+        currentUser = null;
+        document.getElementById('ownerPanel').classList.add('hidden');
+        showScreen('welcomeScreen');
+    }
+
+    function selectVehicle(connector) {
+        selectedConnector = connector;
+        document.getElementById('btnCar').classList.toggle('selected', connector === 'CCS2');
+        document.getElementById('btnBike').classList.toggle('selected', connector === 'TYPE_2');
+        loadStations();
+    }
+
+    async function submitAuth() {
+        const n = document.getElementById('authName').value;
+        const e = document.getElementById('authEmail').value;
+        const p = document.getElementById('authPass').value;
+        const r = document.getElementById('authRole').value;
+        const res = await fetch('/api/auth?action=' + authMode + '&name=' + encodeURIComponent(n) + '&email=' + encodeURIComponent(e) + '&pass=' + encodeURIComponent(p) + '&role=' + r);
+        const d = await res.json();
+        if (authMode === 'register') { alert(d.message); if (d.success) switchAuthMode('login'); return; }
+        if (!d.success) { alert(d.message); return; }
+        currentUser = d;
+        if (currentUser.role === 'OWNER') document.getElementById('ownerPanel').classList.remove('hidden');
+        showScreen('dashboardScreen');
+        refreshAll();
+    }
+
+    async function refreshAll() {
+        await loadStations();
+        if (currentUser) {
+            const r = await fetch('/api/dashboard?userId=' + currentUser.id);
+            const d = await r.json();
+            document.getElementById('userBadge').innerHTML = currentUser.name + ' (' + currentUser.role + ') | Wallet: Rs.' + d.wallet.toFixed(2);
+            document.getElementById('ownerStats').innerText = 'Total Revenue: Rs.' + d.revenue.toFixed(2) + ' | Completed Sessions: ' + d.completed;
+            loadBookings();
+        }
+    }
+
+    function updateEstimate(chargerId, powerKw, livePrice) {
+        const defaultKwh = (selectedConnector === 'TYPE_2') ? 4 : 20;
+        const kwh = parseFloat(document.getElementById('kwh_' + chargerId).value) || defaultKwh;
+        const mins = Math.max(15, Math.ceil((kwh / powerKw) * 60));
+        const cost = (kwh * livePrice).toFixed(2);
+        document.getElementById('est_' + chargerId).innerHTML = '⏱️ Est. Time: \x3cb\x3e' + mins + ' mins\x3c/b\x3e &nbsp;|&nbsp; 💰 Est. Bill: \x3cb\x3eRs.' + cost + '\x3c/b\x3e';
+    }
+
+    async function loadStations() {
+        const r = await fetch('/api/stations');
+        const data = await r.json();
+        const g = document.getElementById('stationGrid');
+        g.innerHTML = '';
+
+        const filtered = data.filter(i => i.chargerId > 0 && i.type === selectedConnector);
+        if (filtered.length === 0) {
+            g.innerHTML = '\x3cdiv class="panel"\x3eNo chargers available for this vehicle type yet.\x3c/div\x3e';
+            return;
+        }
+
+        const defaultKwh = (selectedConnector === 'TYPE_2') ? 4 : 20;
+        const vehicleLabel = (selectedConnector === 'TYPE_2') ? '🛵 EV Bike (TYPE_2)' : '🚗 EV Car (CCS2)';
+
+        filtered.forEach(i => {
+            const f = i.status === 'AVAILABLE';
+            const mins = Math.max(15, Math.ceil((defaultKwh / i.power) * 60));
+            const cost = (defaultKwh * i.livePrice).toFixed(2);
+
+            g.innerHTML +=
+                '\x3cdiv class="card"\x3e' +
+                '\x3cspan class="badge ' + i.status + '"\x3e' + i.status + '\x3c/span\x3e' +
+                '\x3cspan style="float:right;color:#94a3b8;font-size:13px;"\x3eStation #' + i.stationId + '\x3c/span\x3e' +
+                '\x3ch2 style="margin:12px 0 6px;"\x3e' + i.name + '\x3c/h2\x3e' +
+                '\x3cp style="color:#cbd5e1;margin:0;"\x3e📍 ' + i.location + ' | \x3cb\x3e' + vehicleLabel + '\x3c/b\x3e (' + i.power + ' kW)\x3c/p\x3e' +
+                '\x3cdiv class="price-box"\x3e\x3cspan\x3eBase: Rs.' + i.basePrice + '/kWh\x3c/span\x3e\x3cspan class="live-price"\x3eLive: Rs.' + i.livePrice + '/kWh\x3c/span\x3e\x3c/div\x3e' +
+                '\x3cdiv class="est-box" id="est_' + i.chargerId + '"\x3e⏱️ Est. Time: \x3cb\x3e' + mins + ' mins\x3c/b\x3e &nbsp;|&nbsp; 💰 Est. Bill: \x3cb\x3eRs.' + cost + '\x3c/b\x3e\x3c/div\x3e' +
+                '\x3cdiv class="row"\x3e' +
+                '\x3cinput type="number" id="kwh_' + i.chargerId + '" value="' + defaultKwh + '" min="1" oninput="updateEstimate(' + i.chargerId + ',' + i.power + ',' + i.livePrice + ')"\x3e' +
+                '\x3cbutton onclick="bookSlot(' + i.chargerId + ')" ' + (!f ? 'disabled' : '') + '\x3e' + (f ? '⚡ Reserve' : '🔒 Busy') + '\x3c/button\x3e' +
+                '\x3c/div\x3e\x3c/div\x3e';
+        });
+    }
+
+    async function bookSlot(cId) {
+        const defaultKwh = (selectedConnector === 'TYPE_2') ? 4 : 20;
+        const k = document.getElementById('kwh_' + cId).value || defaultKwh;
+        const r = await fetch('/api/bookings?action=reserve&userId=' + currentUser.id + '&chargerId=' + cId + '&kwh=' + k);
+        alert((await r.json()).message);
+        refreshAll();
+    }
+
+    async function loadBookings() {
+        const r = await fetch('/api/bookings?action=list&userId=' + currentUser.id);
+        const list = await r.json();
+        const tb = document.getElementById('bookingTable');
+        tb.innerHTML = '';
+        activeTimers = [];
+
+        list.forEach(b => {
+            let btn = '-';
+            const vTag = (b.type === 'TYPE_2') ? '🛵 Bike (TYPE_2)' : '🚗 Car (CCS2)';
+            if (b.status === 'RESERVED') {
+                btn = '\x3cspan class="pin-tag"\x3ePIN: ' + b.pin + '\x3c/span\x3e' +
+                    '\x3cspan id="tmr_' + b.id + '" style="color:#fbbf24;font-weight:bold;margin-right:8px;"\x3eTimer: 15:00\x3c/span\x3e' +
+                    '\x3cbutton class="btn-blue" onclick="checkIn(' + b.id + ')"\x3eCheck-In\x3c/button\x3e ' +
+                    '\x3cbutton class="btn-red" onclick="preCancel(' + b.id + ')"\x3ePre-Cancel\x3c/button\x3e';
+                activeTimers.push({ id: b.id, deadline: b.startMs + (15 * 60 * 1000) });
+            } else if (b.status === 'CHECKED_IN') {
+                if (!batterySimulators[b.id]) batterySimulators[b.id] = 20;
+                const pct = batterySimulators[b.id];
+                btn = '\x3cdiv style="background:#090d16;border-radius:8px;padding:4px;margin-bottom:6px;border:1px solid #334155;"\x3e' +
+                    '\x3cdiv id="batBar_' + b.id + '" style="width:' + pct + '%;background:#22d3ee;color:#090d16;font-size:11px;font-weight:bold;text-align:center;border-radius:5px;"\x3e' + pct + '%\x3c/div\x3e\x3c/div\x3e' +
+                    '\x3cbutton class="btn-amber" onclick="completeCharge(' + b.id + ',' + b.rate + ',\'' + b.type + '\')"\x3eComplete &amp; Pay\x3c/button\x3e';
+            } else if (b.status === 'COMPLETED') {
+                btn = '\x3cbutton class="btn-outline" onclick="downloadReceipt(' + b.id + ',\'' + b.station + '\',\'' + b.type + '\',' + b.rate + ',' + b.amount + ')"\x3e🧾 Receipt\x3c/button\x3e';
+            }
+            tb.innerHTML += '\x3ctr\x3e\x3ctd\x3e#' + b.id + '\x3c/td\x3e\x3ctd\x3e' + b.station + '\x3c/td\x3e\x3ctd\x3e' + vTag + '\x3c/td\x3e\x3ctd\x3eRs.' + b.rate + '\x3c/td\x3e\x3ctd\x3eRs.' + b.amount + '\x3c/td\x3e\x3ctd\x3e\x3cspan class="badge ' + b.status + '"\x3e' + b.status + '\x3c/span\x3e\x3c/td\x3e\x3ctd\x3e' + btn + '\x3c/td\x3e\x3c/tr\x3e';
+        });
+    }
+
+    setInterval(function() {
+        const now = Date.now();
+        activeTimers.forEach(t => {
+            const el = document.getElementById('tmr_' + t.id);
+            if (!el) return;
+            const diff = t.deadline - now;
+            if (diff <= 0) {
+                el.innerText = '00:00 (Auto-Cancelling...)';
+                activeTimers = activeTimers.filter(x => x.id !== t.id);
+                fetch('/api/bookings?action=autocancel&userId=' + currentUser.id).then(() => refreshAll());
+            } else {
+                const m = String(Math.floor(diff / 60000)).padStart(2, '0');
+                const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+                el.innerText = 'Timer: ' + m + ':' + s;
+            }
+        });
+        Object.keys(batterySimulators).forEach(bId => {
+            const bar = document.getElementById('batBar_' + bId);
+            if (bar && batterySimulators[bId] < 100) {
+                batterySimulators[bId] = Math.min(100, batterySimulators[bId] + 2);
+                bar.style.width = batterySimulators[bId] + '%';
+                bar.innerText = batterySimulators[bId] + '% Charged';
+            }
+        });
+    }, 1000);
+
+    async function checkIn(id) {
+        const pin = prompt('Enter 4-Digit Charger Unlock PIN:');
+        if (!pin) return;
+        const r = await fetch('/api/bookings?action=checkin&userId=' + currentUser.id + '&bookingId=' + id + '&pin=' + encodeURIComponent(pin));
+        alert((await r.json()).message);
+        batterySimulators[id] = 20;
+        refreshAll();
+    }
+
+    async function preCancel(id) {
+        if (!confirm('Pre-cancel booking? Rs.20 fee applies.')) return;
+        const r = await fetch('/api/bookings?action=precancel&userId=' + currentUser.id + '&bookingId=' + id);
+        alert((await r.json()).message);
+        refreshAll();
+    }
+    async function completeCharge(id, rate, type) {
+        const pct = batterySimulators[id] || 50;
+        const maxCap = (type === 'TYPE_2') ? 4 : 20;
+        const suggestedKwh = Math.max(1, Math.round((pct / 100) * maxCap));
+        const k = prompt('Battery reached ' + pct + '%! Confirm Units (kWh):', suggestedKwh);
+        if (!k) return;
+        delete batterySimulators[id];
+        const r = await fetch('/api/bookings?action=complete&userId=' + currentUser.id + '&bookingId=' + id + '&kwh=' + k);
+        alert((await r.json()).message);
+        refreshAll();
+    }
+    function downloadReceipt(id, station, type, rate, amount) {
+        const units = (amount / rate).toFixed(2);
+        const vehicle = (type === 'TYPE_2') ? 'EV Bike (TYPE_2)' : 'EV Car (CCS2)';
+        const receiptText =
+            "==========================================\n" +
+            "       VOLTSLOT EV CHARGING RECEIPT       \n" +
+            "==========================================\n" +
+            "Booking ID      : #" + id + "\n" +
+            "Driver Name     : " + currentUser.name + "\n" +
+            "Station         : " + station + "\n" +
+            "Vehicle Type    : " + vehicle + "\n" +
+            "Locked Tariff   : Rs." + rate + " / kWh\n" +
+            "Energy Consumed : " + units + " kWh\n" +
+            "Total Paid      : Rs." + amount + " (Wallet)\n" +
+            "Date & Time     : " + new Date().toLocaleString() + "\n" +
+            "==========================================\n" +
+            "   Thank you for driving green with EV!   \n" +
+            "==========================================";
+        const blob = new Blob([receiptText], { type: 'text/plain' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'VoltSlot_Receipt_Booking_' + id + '.txt';
+        link.click();
+    }
+    async function addStation() {
+        await fetch('/api/owner?type=station&name=' + encodeURIComponent(document.getElementById('stName').value) + '&loc=' + encodeURIComponent(document.getElementById('stLoc').value) + '&price=' + document.getElementById('stPrice').value);
+        alert('Station Added!');
+        refreshAll();
+    }
+    async function addCharger() {
+        await fetch('/api/owner?type=charger&stationId=' + document.getElementById('chStId').value + '&connector=' + document.getElementById('chType').value + '&kw=' + document.getElementById('chKw').value);
+        alert('Charger Added!');
+        refreshAll();
+    }
+    setInterval(refreshAll, 30000);
+</script>
+</body>
+</html>
+    }
